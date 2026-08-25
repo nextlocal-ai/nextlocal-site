@@ -179,12 +179,14 @@ Generate a detailed sales brief. Return ONLY valid JSON matching this exact stru
 Be specific and honest. Use the actual data. Don't invent information not supported by the data. If GBP is missing, that IS the finding.`;
 
     const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 2048,
+      model: 'claude-opus-5',
+      max_tokens: 16000,
       messages: [{ role: 'user', content: prompt }],
     });
 
-    const text = message.content[0].type === 'text' ? message.content[0].text : '';
+    // Thinking is on by default, so the text block isn't necessarily content[0]
+    const textBlock = message.content.find((b): b is Anthropic.TextBlock => b.type === 'text');
+    const text = textBlock?.text ?? '';
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('No JSON in Claude response');
 
